@@ -1,13 +1,14 @@
 :root {
   --ink: #5B4336;
-  --ink-soft: #856A59;
-  --cream: #FFF1DC;
-  --peach: #FFD9C2;
-  --pink: #FFC9D0;
-  --mint: #CDEBD0;
   --sky: #C5E6F7;
   --butter: #FFE9A8;
   --gap: 16px;
+  --grass: radial-gradient(ellipse 22% 9% at 14% 30%, #ACDB77 98%, transparent),
+    radial-gradient(ellipse 26% 8% at 82% 22%, #ACDB77 98%, transparent),
+    radial-gradient(ellipse 24% 8% at 90% 64%, #ACDB77 98%, transparent),
+    radial-gradient(ellipse 28% 9% at 12% 78%, #ACDB77 98%, transparent), #BFE58F;
+  /* 분홍·크림 마름모 바닥 */
+  --patio: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='36'%3E%3Cpath fill='%23FFF3D6' d='M0 0h72v36H0z'/%3E%3Cpath fill='%23FFD6D0' d='M36 0l36 18-36 18L0 18z'/%3E%3C/svg%3E");
   --emoji: "Apple Color Emoji", "Segoe UI Emoji", "Noto Color Emoji", sans-serif;
 }
 
@@ -18,7 +19,7 @@ html, body { height: 100%; }
 
 body {
   overflow: hidden;
-  background: var(--cream);
+  background: #BFE58F;
   color: var(--ink);
   font-family: "Apple SD Gothic Neo", "Malgun Gothic", "Noto Sans KR", system-ui, sans-serif;
   word-break: keep-all;
@@ -51,14 +52,32 @@ svg { display: block; }
     max(16px, env(safe-area-inset-bottom))
     max(16px, env(safe-area-inset-left));
 }
-#screen-home { background: linear-gradient(#FFF1DC, #FFE1D2); }
-#screen-play { background: linear-gradient(#FFF6E3, #FDE9D6); }
-#screen-result { background: linear-gradient(#FFEFC6, #FFD9D6); }
+#screen-home, #screen-result { background: var(--grass); }
+/* 게임 화면은 카드에 집중하도록 연하고 단순하게 */
+#screen-play { background: linear-gradient(#F4FAE3, #DFF1C4); }
+
+/* ---------- 마을 장식 (누를 수 없음) ---------- */
+.scenery { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
+.scenery svg { position: absolute; }
+.tree-left, .tree-right { width: 21vmin; height: 26vmin; top: 5vmin; }
+.tree-left { left: -3vmin; }
+.tree-right { right: -2vmin; top: 15vmin; }
+.flowers-left, .flowers-right { width: 19vmin; height: 9vmin; bottom: 1vmin; }
+.flowers-left { left: 1vmin; }
+.flowers-right { right: 1vmin; }
+.slide, .swing { width: 150px; height: 115px; bottom: 11vmin; display: none; }
+.slide { left: 2vw; }
+.swing { right: 2vw; }
+
+.home-title, .home-area { position: relative; }
+.home-title h1, .home-title p, .result-body h2 {
+  text-shadow: 0 0 5px #fff, 0 0 5px #fff, 0 0 9px #fff, 0 0 9px #fff;
+}
 
 /* ---------- 첫 화면 ---------- */
 .home-title { text-align: center; padding: 2vmin 0 3vmin; }
 .home-title h1 { font-size: clamp(34px, 8vmin, 68px); font-weight: 800; line-height: 1.2; }
-.home-title p { font-size: clamp(17px, 3.2vmin, 26px); color: var(--ink-soft); margin-top: 4px; }
+.home-title p { font-size: clamp(17px, 3.2vmin, 26px); font-weight: 600; margin-top: 4px; }
 
 .home-area { flex: 1; min-height: 0; container-type: size; }
 .home-cards {
@@ -70,32 +89,57 @@ svg { display: block; }
   gap: 20px;
   padding-bottom: 10px;
 }
+.home-cards::before, .result-buttons::before {
+  content: "";
+  position: absolute;
+  z-index: -1;
+  background: var(--patio) center;
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+.home-cards { position: relative; z-index: 0; }
+.home-cards::before { inset: 4% -14% -6%; }
 .home-card {
+  background: none;
   width: min(100%, 520px);
   height: min(calc((100cqh - 30px) / 2), 380px);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 8px;
-  padding: 16px;
-  border-radius: 40px;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 32px;
   font-size: clamp(24px, 5vmin, 42px);
   font-weight: 800;
-  transition: transform .12s, box-shadow .12s;
+  transition: transform .12s;
+}
+/* 집 앞 이름표 */
+.home-card span {
+  padding: .25em .8em .3em;
+  border-radius: 999px;
+  background: #fff;
+  border: 4px solid;
 }
 .home-card svg { width: 100%; flex: 1; min-height: 0; }
-.home-card--same { background: var(--pink); box-shadow: 0 9px 0 #F0A7B2; }
-.home-card--hidden { background: var(--mint); box-shadow: 0 9px 0 #9DCFA4; }
-.home-card:active { transform: translateY(6px); box-shadow: 0 3px 0 rgb(91 67 54 / .25); }
+.home-card--same span { border-color: #F7A79D; }
+.home-card--hidden span { border-color: #86B4F0; }
+.home-card:active { transform: scale(.95); }
 
 @container (min-aspect-ratio: 1/1) {
   .home-cards { flex-direction: row; }
   .home-card { flex: 1; max-width: 480px; height: min(calc(100cqh - 10px), 440px); }
 }
 
+/* 놀이 기구는 집 옆에 자리가 있는 넓은 화면에서만 보인다 */
+@media (min-width: 1150px) and (min-height: 600px) {
+  .slide, .swing { display: block; }
+  .home-card { max-width: 400px; }
+  .home-cards::before { inset: 4% 6% -6%; }
+}
+
 /* ---------- 게임 화면 ---------- */
-.play-bar { position: relative; display: flex; align-items: center; justify-content: center; height: 56px; flex: none; }
+.play-bar, .target, .choices { position: relative; }
+.play-bar { display: flex; align-items: center; justify-content: center; height: 56px; flex: none; }
 .exit {
   position: absolute;
   left: 0;
@@ -133,8 +177,8 @@ svg { display: block; }
 .exit-hint.show { opacity: 1; }
 
 .progress { display: flex; gap: 10px; }
-.progress svg { width: 34px; height: 34px; fill: #F3DCC5; transition: fill .3s; }
-.progress svg.done { fill: #FFC148; animation: pop .5s; }
+.progress svg { width: 34px; height: 34px; fill: #fff; stroke: #C5DDA2; stroke-width: 4; transition: fill .3s; }
+.progress svg.done { fill: #FFC148; stroke: #F0AE2E; animation: pop .5s; }
 
 .target { flex: none; display: flex; flex-direction: column; align-items: center; padding: 6px 0 10px; }
 .target-emoji {
@@ -181,7 +225,7 @@ svg { display: block; }
   background: #fff;
   container-type: size;
   border: 5px solid #fff;
-  box-shadow: 0 6px 0 rgb(171 125 92 / .28);
+  box-shadow: 0 6px 0 rgb(98 138 66 / .4);
 }
 .card:nth-child(1) { background: #FFE0E3; }
 .card:nth-child(2) { background: #DDF1FB; }
@@ -201,19 +245,22 @@ svg { display: block; }
 .half { transition: transform .55s ease-in, opacity .55s ease-in; }
 .card.open .half-l { transform: translateX(-120px); opacity: 0; }
 .card.open .half-r { transform: translateX(120px); opacity: 0; }
-/* 상자는 문처럼 양쪽으로 열린다 */
-.card.open .cover-box .half-l { transform: scaleX(.12); transform-origin: 34px 0; opacity: 1; }
-.card.open .cover-box .half-r { transform: scaleX(.12); transform-origin: 166px 0; opacity: 1; }
+/* 상자와 집은 문처럼 양쪽으로 열린다 */
+.card.open :is(.cover-box, .cover-house) .half-l { transform: scaleX(.12); transform-origin: 34px 0; opacity: 1; }
+.card.open :is(.cover-box, .cover-house) .half-r { transform: scaleX(.12); transform-origin: 166px 0; opacity: 1; }
 .card--hide.open .card-emoji { animation: appear .7s .15s cubic-bezier(.3, 1.6, .5, 1) both; }
 
 .card.correct { border-color: #FFC148; z-index: 1; }
 .card.correct:not(.card--hide) { animation: hooray .8s; }
 .card.wrong { animation: wobble .45s ease-in-out; }
+/* 두 번 틀리면 정답 카드가 통통 튄다 */
+.card.hint { animation: bounce .7s ease-in-out 3; }
 
 @keyframes pop { from { transform: scale(.4); } 65% { transform: scale(1.1); } to { transform: scale(1); } }
 @keyframes peek { 0%, 100% { transform: translateY(-5cqh); } 50% { transform: translateY(-9cqh); } }
 @keyframes appear { from { transform: translateY(-7cqh); } to { transform: scale(1.4); } }
 @keyframes hooray { 30% { transform: scale(1.12) rotate(-4deg); } 60% { transform: scale(1.12) rotate(4deg); } }
+@keyframes bounce { 0%, 100% { transform: none; } 35% { transform: translateY(-12px) scale(1.04); } 65% { transform: translateY(2px); } }
 @keyframes wobble {
   20%, 60% { transform: translateX(-9px); }
   40%, 80% { transform: translateX(9px); }
@@ -230,9 +277,11 @@ svg { display: block; }
   gap: 2.5vh;
   text-align: center;
 }
-.result-emoji { font: clamp(76px, 22vh, 190px)/1.1 var(--emoji); animation: pop .6s; }
+.arch { height: clamp(120px, 27vh, 280px); max-width: 100%; animation: pop .6s; }
+.arch, .result-body h2 { position: relative; z-index: 1; }
 .result-body h2 { font-size: clamp(38px, 9vmin, 76px); font-weight: 800; line-height: 1.2; }
-.result-buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 100%; padding-bottom: 8px; }
+.result-buttons::before { inset: -45% -12%; }
+.result-buttons { position: relative; z-index: 0; display: flex; flex-wrap: wrap; justify-content: center; gap: 20px; width: 100%; padding-bottom: 8px; }
 .result-button {
   flex: 1 1 260px;
   max-width: 400px;
@@ -259,7 +308,7 @@ svg { display: block; }
   bottom: max(10px, env(safe-area-inset-bottom));
   text-align: center;
   font-size: 13px;
-  color: #735847;
+  color: var(--ink);
   pointer-events: none;
 }
 .party { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
@@ -289,7 +338,7 @@ svg { display: block; }
   min-height: 44px;
   padding: 0 14px;
   border-radius: 22px;
-  background: rgb(255 255 255 / .8);
+  background: rgb(255 255 255 / .85);
   color: #735847;
   font-size: 14px;
   font-weight: 600;
@@ -303,7 +352,7 @@ svg { display: block; }
   text-overflow: ellipsis;
   white-space: nowrap;
   font-size: 14px;
-  color: #735847;
+  color: var(--ink);
 }
 /* 제목과 한 줄에 놓이는 넓은 화면에서는 이름을 버튼 아래에 둔다 */
 @media (min-width: 601px) {
@@ -331,6 +380,7 @@ svg { display: block; }
 @media (max-width: 380px) {
   .progress { gap: 6px; }
   .progress svg { width: 28px; height: 28px; }
+  .home-card { font-size: 20px; gap: 2px; }
 }
 
 /* ---------- 낮은 가로 화면 (스마트폰 가로) ---------- */
@@ -341,12 +391,13 @@ svg { display: block; }
   .target-emoji { width: 84px; font-size: 54px; margin: 6px; box-shadow: 0 0 0 5px var(--butter); }
   .home-title { padding: 0 0 8px; }
   .result-body { gap: 10px; }
-  .result-emoji { font-size: 64px; }
+  .arch { height: 92px; }
 }
 
 /* 기기에서 '동작 줄이기'를 켠 경우: 움직임 대신 테두리 색으로 알린다 */
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
   .card.wrong { border-color: #C9B5EA; }
+  .card.hint { border-color: #FFC148; }
   .card--hide.open .card-emoji { transform: scale(1.4); }
 }

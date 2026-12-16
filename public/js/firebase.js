@@ -15,8 +15,8 @@
     button.textContent = user ? '보호자 로그아웃' : '보호자 로그인';
     nameLabel.textContent = user ? user.displayName || '보호자' : '';
     button.disabled = busy;
-    // 로그인 여부를 확인하는 동안과 Firebase를 불러오지 못했을 때는 버튼을 감춘다.
-    button.style.visibility = configured && !sdk ? 'hidden' : 'visible';
+    // 설정 전이거나, 로그인 여부를 확인하는 중이거나, Firebase를 불러오지 못했으면 버튼을 감춘다.
+    button.hidden = !sdk;
   }
 
   let messageTimer = null;
@@ -76,9 +76,7 @@
   };
 
   button.addEventListener('click', async () => {
-    if (busy) return;
-    if (!configured) return say('firebase-config.js에 설정 값을 먼저 넣어 주세요.');
-    if (!sdk) return;
+    if (busy || !sdk) return;
     if (!user && location.protocol === 'file:') {
       return say('로그인은 localhost나 배포 주소에서만 할 수 있어요.');
     }

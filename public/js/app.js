@@ -2,6 +2,7 @@
 (() => {
   const WRONG_MS = 450;
   const CORRECT_MS = { same_picture: 1200, hidden_picture: 1600 };
+  const HINT_AFTER = 2; // 한 문제에서 이만큼 틀리면 힌트
   const HOLD_MS = 1000;
   const RESULT_LOCK_MS = 900; // 연타로 완료 화면을 지나치지 않도록 잠깐 잠금
 
@@ -27,6 +28,7 @@
   /* ---------- 화면 전환 ---------- */
   function show(name) {
     clearTimeout(timer); // 이전 화면의 예약 동작 취소
+    Voice.stop();
     $('effects').replaceChildren();
     $('party').replaceChildren();
     $('save-note').textContent = '';
@@ -86,8 +88,11 @@
     const { target, choices } = questions[currentIndex];
     const hiddenGame = gameType === 'hidden_picture';
 
+    state.round.wrongCount = 0; // 힌트를 줄 때만 쓰고 저장하지 않는다
     renderProgress(currentIndex);
-    $('prompt').textContent = hiddenGame ? '어디에 숨었을까요?' : '똑같은 그림을 찾아요';
+    const prompt = hiddenGame ? '어디에 숨었을까요?' : '똑같은 그림을 찾아요';
+    $('prompt').textContent = prompt;
+    Voice.say(prompt);
 
     const targetEl = $('target');
     targetEl.textContent = target.emoji;
@@ -119,16 +124,20 @@
 
     if (!choice.isAnswer) {
       round.phase = 'wrong';
+      round.wrongCount += 1;
       card.classList.add('wrong');
       later(() => {
         card.classList.remove('wrong');
         round.phase = 'answering';
+        if (round.wrongCount >= HINT_AFTER) showHint(round);
       }, WRONG_MS);
       return;
     }
 
     round.phase = 'correct';
+    card.classList.remove('hint');
     card.classList.add('correct', 'open');
+    Voice.stop();
     Sound.correct();
     burst(card);
     renderProgress(round.currentIndex + 1);
@@ -140,10 +149,19 @@
     }, CORRECT_MS[round.gameType]);
   }
 
+  function showHint(round) {
+    const index = round.questions[round.currentIndex].choices.findIndex(c => c.isAnswer);
+    const card = $('choices').children[index];
+    card.classList.remove('hint'); // 또 틀리면 처음부터 다시 튄다
+    void card.offsetWidth;
+    card.classList.add('hint');
+  }
+
   /* ---------- 가림막 SVG: 왼쪽·오른쪽 반쪽이 열린다 ---------- */
   function coverBack(id) {
-    if (id !== 'box') return '';
-    return '<svg viewBox="0 0 200 200"><rect x="34" y="92" width="132" height="90" rx="8" fill="#B5814F"/></svg>';
+    if (id === 'bush') return '';
+    const [x, y] = id === 'house' ? [42, 112] : [34, 92]; // 닫혔을 때 뒷판이 비치지 않는 크기
+    return `<svg viewBox="0 0 200 200"><rect x="${x}" y="${y}" width="${200 - x * 2}" height="${182 - y}" rx="8" fill="#B5814F"/></svg>`;
   }
 
   function coverFront(id) {
@@ -163,13 +181,17 @@
          <rect x="99.5" y="108" width="10.5" height="30" fill="#F8DDB4"/>
          <path d="M140 172v-20m-7 7 7-7 7 7" fill="none" stroke="#B5814F" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
       ],
-      cloud: [
-        `<g fill="#fff"><circle cx="46" cy="140" r="34"/><circle cx="82" cy="122" r="38"/>
-         <rect x="12" y="132" width="96" height="44" rx="22"/></g>
-         <path d="M40 150q8 8 16 0" fill="none" stroke="#C9DFEC" stroke-width="5" stroke-linecap="round"/>`,
-        `<g fill="#fff"><circle cx="154" cy="140" r="34"/><circle cx="118" cy="122" r="38"/>
-         <rect x="92" y="132" width="96" height="44" rx="22"/></g>
-         <path d="M134 140q8 8 16 0" fill="none" stroke="#C9DFEC" stroke-width="5" stroke-linecap="round"/>`
+      house: [
+        `<rect x="40" y="118" width="60.5" height="66" fill="#FFF8EE"/>
+         <path d="M24 122 42 94q3-6 10-6h48.5v42H32q-12 0-8-8z" fill="#F7A79D"/>
+         <path d="M40 112q10 9 20 0 10 9 20 0 10 9 20 0" fill="none" stroke="#E88F86" stroke-width="4" stroke-linecap="round"/>
+         <rect x="50" y="140" width="24" height="24" rx="5" fill="#BFE6F7" stroke="#FFCB5C" stroke-width="5"/>
+         <path d="M84 184v-32q0-10 16.5-10v42z" fill="#FFCB5C"/>`,
+        `<rect x="99.5" y="118" width="60.5" height="66" fill="#FFF8EE"/>
+         <path d="M176 122 158 94q-3-6-10-6H99.5v42H168q12 0 8-8z" fill="#F7A79D"/>
+         <path d="M100 112q10 9 20 0 10 9 20 0 10 9 20 0" fill="none" stroke="#E88F86" stroke-width="4" stroke-linecap="round"/>
+         <rect x="126" y="140" width="24" height="24" rx="5" fill="#BFE6F7" stroke="#FFCB5C" stroke-width="5"/>
+         <path d="M116 184v-32q0-10-16.5-10v42z" fill="#FFCB5C"/><circle cx="109" cy="166" r="3" fill="#B5814F"/>`
       ]
     }[id];
     return `<svg viewBox="0 0 200 200" class="cover-${id}">
@@ -261,6 +283,7 @@
   // 키보드·화면 읽기 프로그램의 click만 처리한다. 터치 직후 따라오는 click은 무시한다.
   document.addEventListener('click', e => {
     Sound.unlock();
+    Voice.unlock();
     if (e.detail !== 0 && performance.now() - lastPointerAt < 700) return;
     const button = e.target.closest('[data-action]');
     if (button) run(button);

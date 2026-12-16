@@ -16,7 +16,7 @@ const ANIMALS = [
 ].map(([emoji, name]) => ({ emoji, name }));
 
 const COVERS = [
-  { id: 'bush', name: '풀숲' }, { id: 'box', name: '상자' }, { id: 'cloud', name: '구름' }
+  { id: 'bush', name: '풀숲' }, { id: 'box', name: '상자' }, { id: 'house', name: '작은 집' }
 ];
 
 function shuffle(list) {
