@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#FFF1DC">
+  <title>콕콕! 그림 찾기</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🐰</text></svg>">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+
+  <!-- 1. 첫 화면 -->
+  <main class="screen" id="screen-home" tabindex="-1">
+    <header class="home-title">
+      <h1>콕콕! 그림 찾기</h1>
+      <p>하고 싶은 놀이를 눌러요</p>
+    </header>
+
+    <div class="home-area">
+      <div class="home-cards">
+        <button class="home-card home-card--same" type="button" data-action="start" data-game="same_picture">
+          <svg viewBox="0 0 240 130" aria-hidden="true">
+            <rect x="8" y="12" width="106" height="106" rx="26" fill="#fff"/>
+            <rect x="126" y="12" width="106" height="106" rx="26" fill="#fff"/>
+            <text x="61" y="67" font-size="70" text-anchor="middle" dominant-baseline="central">🐶</text>
+            <text x="179" y="67" font-size="70" text-anchor="middle" dominant-baseline="central">🐶</text>
+          </svg>
+          <span>같은 그림 찾기</span>
+        </button>
+
+        <button class="home-card home-card--hidden" type="button" data-action="start" data-game="hidden_picture">
+          <svg viewBox="0 0 240 130" aria-hidden="true">
+            <ellipse cx="120" cy="120" rx="106" ry="9" fill="#A9D6A0"/>
+            <text x="120" y="50" font-size="80" text-anchor="middle" dominant-baseline="central">🐰</text>
+            <g fill="#74BF83">
+              <circle cx="50" cy="92" r="28"/><circle cx="85" cy="80" r="30"/>
+              <circle cx="120" cy="84" r="30"/><circle cx="155" cy="80" r="30"/>
+              <circle cx="190" cy="92" r="28"/><rect x="26" y="88" width="188" height="34" rx="17"/>
+            </g>
+            <g fill="#9AD6A3">
+              <circle cx="62" cy="88" r="7"/><circle cx="104" cy="98" r="7"/>
+              <circle cx="146" cy="84" r="7"/><circle cx="186" cy="100" r="7"/>
+            </g>
+          </svg>
+          <span>숨은 그림 찾기</span>
+        </button>
+      </div>
+    </div>
+  </main>
+
+  <!-- 2. 게임 화면 -->
+  <main class="screen" id="screen-play" tabindex="-1" hidden>
+    <header class="play-bar">
+      <button class="exit" id="exit" type="button" aria-label="처음으로 나가기. 1초 동안 길게 누르세요">
+        <svg viewBox="0 0 64 64" aria-hidden="true">
+          <circle class="exit-ring" cx="32" cy="32" r="28" pathLength="1"/>
+          <path d="M16 32 32 18 48 32M21 29v17h22V29" fill="none" stroke="#8A6A52"
+                stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </button>
+      <span class="exit-hint" id="exit-hint" aria-hidden="true">길게 꾹 눌러요</span>
+      <div class="progress" id="progress" role="img"></div>
+    </header>
+
+    <section class="target">
+      <div class="target-emoji" id="target" role="img"></div>
+      <p class="prompt" id="prompt"></p>
+    </section>
+
+    <section class="choices" aria-label="고르기">
+      <div class="choices-inner" id="choices"></div>
+    </section>
+  </main>
+
+  <!-- 3. 완료 화면 -->
+  <main class="screen" id="screen-result" tabindex="-1" hidden>
+    <div class="party" id="party" aria-hidden="true"></div>
+    <div class="result-body">
+      <div class="result-emoji" aria-hidden="true">🎉</div>
+      <h2>참 잘했어요!</h2>
+      <div class="result-buttons">
+        <button class="result-button result-button--again" type="button" data-action="again">
+          <svg viewBox="0 0 64 64" aria-hidden="true">
+            <path d="M50 32a18 18 0 1 1-6-13.4M46 8v12H34" fill="none" stroke="currentColor"
+                  stroke-width="7" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>한 번 더 하기</span>
+        </button>
+        <button class="result-button result-button--home" type="button" data-action="home">
+          <svg viewBox="0 0 64 64" aria-hidden="true" fill="currentColor">
+            <rect x="6" y="14" width="24" height="36" rx="7"/><rect x="34" y="14" width="24" height="36" rx="7"/>
+          </svg>
+          <span>다른 게임 고르기</span>
+        </button>
+      </div>
+    </div>
+    <p class="save-note" id="save-note" role="status"></p>
+  </main>
+
+  <!-- 보호자 로그인: 첫 화면과 완료 화면에서만 보인다 (app.js의 show 함수) -->
+  <aside class="account" id="account" aria-label="보호자 메뉴">
+    <div class="account-row">
+      <span class="account-name" id="account-name"></span>
+      <button class="account-button" id="account-button" type="button">보호자 로그인</button>
+    </div>
+    <p class="account-message" id="account-message" role="status"></p>
+  </aside>
+
+  <!-- 별·하트가 튀어나오는 층 -->
+  <div class="effects" id="effects" aria-hidden="true"></div>
+
+  <script src="js/sound.js"></script>
+  <script src="js/questions.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/firebase-config.js"></script>
+  <script src="js/firebase.js"></script>
+</body>
+</html>
